@@ -77,15 +77,16 @@ class Dict(dict):
     def to_dict(self):
         base = {}
         for key, value in self.items():
-            if isinstance(value, type(self)):
-                base[key] = value.to_dict()
-            elif isinstance(value, (list, tuple)):
-                base[key] = type(value)(
-                    item.to_dict() if isinstance(item, type(self)) else
-                    item for item in value)
-            else:
-                base[key] = value
+            base[key] = self._to_dict_value(value)
         return base
+
+    @classmethod
+    def _to_dict_value(cls, value):
+        if isinstance(value, cls):
+            return value.to_dict()
+        elif isinstance(value, (list, tuple)):
+            return type(value)(cls._to_dict_value(item) for item in value)
+        return value
 
     def copy(self):
         return copy.copy(self)
